@@ -255,8 +255,8 @@ public partial class MainWindow : Window
         SubtitleText.Text = _isPersian ? "میزکار ویندوز، با ظاهری مدرن و مطابق سلیقه تو." : "A modern Windows desktop, shaped around you.";
         WelcomeText.Text = _isPersian ? "میزکارت را با دقت بازطراحی کن." : "Your desktop, thoughtfully redesigned.";
         WelcomeDescription.Text = _isPersian
-            ? "مشخصات رایانه را بررسی و ظاهر Dark Glass را پیش‌نمایش کن. در این نسخه هیچ تغییری خارج از برنامه اعمال نمی‌شود."
-            : "Inspect your PC and preview the Dark Glass look. Nothing is changed outside this app in this preview build.";
+            ? "مشخصات رایانه را بررسی و ظاهر Dark Glass را پیش‌نمایش کن. تغییرات ویندوز فقط با تأیید تو و همراه با امکان بازگردانی انجام می‌شوند."
+            : "Inspect your PC and preview Dark Glass. Windows changes are opt-in, confirmed, and include a restore path.";
         ScanButton.Content = _isPersian ? "بررسی این رایانه" : "Scan this PC";
         ThemeButton.Content = _isPersian ? "پیش‌نمایش Dark Glass" : "Preview Dark Glass";
         DockButton.Content = _isPersian ? "اجرای داک شناور" : "Launch floating dock";
