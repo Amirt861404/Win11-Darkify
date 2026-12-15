@@ -8,4 +8,7 @@
     <AssemblyName>Darkify</AssemblyName>
     <RootNamespace>Darkify.App</RootNamespace>
   </PropertyGroup>
+  <ItemGroup>
+    <Content Include="Assets\Set-Win11FolderIcons.ps1" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
