@@ -54,7 +54,7 @@ jobs:
             $compiler = (Get-ChildItem 'C:\Program Files*' -Filter ISCC.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
           }
           if (-not $compiler -or -not (Test-Path $compiler)) { throw 'Inno Setup compiler (ISCC.exe) was not found.' }
-          & $compiler '/DSourceDir=publish\win-x64' '.\installer\Win11-Darkify.iss'
+          & $compiler '.\installer\Win11-Darkify.iss'
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
 
       - name: Upload packages
