@@ -55,7 +55,7 @@
             Padding="13"
             RenderTransformOrigin="0.5,0.5">
         <Border.RenderTransform>
-            <TranslateTransform x:Name="DockOffset" Y="18"/>
+            <TranslateTransform Y="18"/>
         </Border.RenderTransform>
         <Border.Effect>
             <DropShadowEffect BlurRadius="26" ShadowDepth="5" Opacity="0.42"/>
