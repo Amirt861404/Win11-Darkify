@@ -21,7 +21,7 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                <Button Content="Start" Click="StartButton_Click" Margin="3,0" Padding="17,10"
+                <Button Content="Apps" Click="StartButton_Click" Margin="3,0" Padding="17,10"
                         Background="#FF35415B" Foreground="White" BorderThickness="0" Cursor="Hand"/>
                 <Button Content="Files" Click="FilesButton_Click" Margin="3,0" Padding="17,10"
                         Background="#FF35415B" Foreground="White" BorderThickness="0" Cursor="Hand"/>
