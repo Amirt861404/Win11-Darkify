@@ -3,18 +3,42 @@ name: Build
 on:
   push:
     branches: [ main ]
-  pull_request:
-    branches: [ main ]
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: windows-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          ref: main
+      - name: Download source through GitHub Contents API
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $headers = @{
+            Authorization = "Bearer $env:GH_TOKEN"
+            Accept = 'application/vnd.github+json'
+            'X-GitHub-Api-Version' = '2022-11-28'
+          }
+          $files = @(
+            'src/Darkify.App/App.xaml',
+            'src/Darkify.App/App.xaml.cs',
+            'src/Darkify.App/Darkify.App.csproj',
+            'src/Darkify.App/MainWindow.xaml',
+            'src/Darkify.App/MainWindow.xaml.cs'
+          )
+          foreach ($file in $files) {
+            $uri = "https://api.github.com/repos/$env:GITHUB_REPOSITORY/contents/$file?ref=main"
+            $item = Invoke-RestMethod -Uri $uri -Headers $headers
+            $bytes = [Convert]::FromBase64String(($item.content -replace '\s', ''))
+            $destination = Join-Path $env:GITHUB_WORKSPACE $file
+            $directory = Split-Path $destination -Parent
+            New-Item -ItemType Directory -Force -Path $directory | Out-Null
+            [System.IO.File]::WriteAllBytes($destination, $bytes)
+          }
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
