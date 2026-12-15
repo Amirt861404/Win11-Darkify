@@ -46,6 +46,7 @@
                 <WrapPanel>
                     <Button x:Name="ScanButton" Content="Scan this PC" Style="{StaticResource ActionButton}" Click="ScanButton_Click"/>
                     <Button x:Name="ThemeButton" Content="Preview Dark Glass" Style="{StaticResource ActionButton}" Click="ThemeButton_Click"/>
+                    <Button x:Name="DockButton" Content="Launch floating dock" Style="{StaticResource ActionButton}" Click="DockButton_Click"/>
                     <Button x:Name="RestoreButton" Content="Safety &amp; restore" Style="{StaticResource ActionButton}" Click="RestoreButton_Click"/>
                 </WrapPanel>
             </StackPanel>
@@ -71,7 +72,7 @@
                 <StackPanel>
                     <TextBlock x:Name="ModulesHeading" Text="Customization modules" FontSize="18" FontWeight="SemiBold"/>
                     <TextBlock x:Name="TaskbarText" Text="Floating taskbar" Margin="0,16,0,3" FontWeight="SemiBold"/>
-                    <TextBlock x:Name="TaskbarDescription" Text="Planned · Windows shell changes are not enabled in this preview." Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="TaskbarDescription" Text="Optional floating launcher · Does not replace the Windows taskbar." Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"/>
                     <TextBlock x:Name="GlassText" Text="Dark Glass theme" Margin="0,16,0,3" FontWeight="SemiBold"/>
                     <TextBlock x:Name="GlassDescription" Text="Preview changes this app only; system-wide theme support is in development." Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"/>
                     <TextBlock x:Name="SafetyHeading" Text="Safety first" Margin="0,16,0,3" FontWeight="SemiBold"/>
