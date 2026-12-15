@@ -23,7 +23,7 @@ The repository currently contains an early WPF application with:
 - Basic Windows edition, display-version, and architecture scan
 - Initial memory-availability estimate
 - Safety-first restore placeholder
-- A separate, always-on-top floating launcher with Apps, Files, Settings, and a shortcut back to Darkify
+- A separate, always-on-top floating launcher with Fluent-style glyph icons, rounded hover-responsive controls, a soft entrance animation, and shortcuts to installed apps, This PC, Settings, and Darkify
 - An opt-in Windows taskbar blur/glass effect using the Windows composition API, with an explicit confirmation and in-app reset
 - The taskbar effect is a visual overlay only; it does not replace Explorer, alter taskbar layout, or modify registry/protected system files
 
@@ -53,7 +53,8 @@ dotnet run --project .\src\Darkify.App\Darkify.App.csproj
 - [ ] Dark Glass theme preview and reversible application
 - [x] Independent floating launcher (non-replacement overlay; Windows taskbar remains intact)
 - [ ] True shell-integrated floating taskbar configuration with compatibility checks
-- [ ] Windows 11-inspired icon and wallpaper packs
+- [ ] System-wide Windows 11-inspired icon and wallpaper packs
+- [x] First Fluent-style icon and entrance-animation pass for the floating launcher
 - [ ] Explorer appearance options
 - [ ] Backup and restore workflow
 - [ ] Automatic mode and advanced manual controls
