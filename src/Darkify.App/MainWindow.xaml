@@ -54,6 +54,10 @@
                     <Button x:Name="RestoreExplorerThemeButton" Content="Restore Explorer theme" Style="{StaticResource ActionButton}" Click="RestoreExplorerThemeButton_Click"/>
                     <Button x:Name="ShowExtensionsButton" Content="Show file extensions" Style="{StaticResource ActionButton}" Click="ShowExtensionsButton_Click"/>
                     <Button x:Name="RestoreExtensionsButton" Content="Restore extension setting" Style="{StaticResource ActionButton}" Click="RestoreExtensionsButton_Click"/>
+                    <Button x:Name="ShowHiddenFilesButton" Content="Show hidden files" Style="{StaticResource ActionButton}" Click="ShowHiddenFilesButton_Click"/>
+                    <Button x:Name="RestoreHiddenFilesButton" Content="Restore hidden files setting" Style="{StaticResource ActionButton}" Click="RestoreHiddenFilesButton_Click"/>
+                    <Button x:Name="OpenToThisPCButton" Content="Open Explorer to This PC" Style="{StaticResource ActionButton}" Click="OpenToThisPCButton_Click"/>
+                    <Button x:Name="RestoreLaunchLocationButton" Content="Restore Explorer start location" Style="{StaticResource ActionButton}" Click="RestoreLaunchLocationButton_Click"/>
                     <Button x:Name="RestoreButton" Content="Safety &amp; restore" Style="{StaticResource ActionButton}" Click="RestoreButton_Click"/>
                 </WrapPanel>
             </StackPanel>
