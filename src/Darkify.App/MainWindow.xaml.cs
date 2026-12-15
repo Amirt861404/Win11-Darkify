@@ -120,7 +120,6 @@ public partial class MainWindow : Window
         FooterText.Text = _isPersian
             ? "نسخه پیش‌نمایش · شخصی‌سازی ظاهر، نه ارتقای سیستم‌عامل"
             : "Preview build · Appearance customization, not an operating-system upgrade";
-        DockButton.Content = _isPersian ? "اجرای داک شناور" : "Launch floating dock";
         if (SystemStatus.Text == "Run a scan to inspect this PC." || SystemStatus.Text == "برای بررسی رایانه، اسکن را اجرا کن.")
             SystemStatus.Text = _isPersian ? "برای بررسی رایانه، اسکن را اجرا کن." : "Run a scan to inspect this PC.";
     }
