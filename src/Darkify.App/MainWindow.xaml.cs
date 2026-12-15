@@ -216,6 +216,76 @@ public partial class MainWindow : Window
         }
     }
 
+    private void ShowExtensionsButton_Click(object sender, RoutedEventArgs e)
+    {
+        string warning = _isPersian
+            ? "این گزینه پسوند فایل‌ها را در File Explorer برای حساب فعلی نمایش می‌دهد؛ مثلاً .exe و .pdf. تنظیم قبلی پشتیبان‌گیری می‌شود و قابل بازگردانی است. ادامه می‌دهی؟"
+            : "This makes file extensions visible in File Explorer for the current user (for example, .exe and .pdf). The previous setting is backed up and can be restored. Continue?";
+        if (MessageBox.Show(warning, "Win11 Darkify", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            return;
+
+        RunExplorerExtensionsScript("Apply");
+    }
+
+    private void RestoreExtensionsButton_Click(object sender, RoutedEventArgs e)
+    {
+        string warning = _isPersian
+            ? "نمایش پسوند فایل‌ها به تنظیم قبلی ذخیره‌شده برمی‌گردد. ادامه می‌دهی؟"
+            : "This restores the file-extension visibility setting saved before Win11 Darkify changed it. Continue?";
+        if (MessageBox.Show(warning, "Win11 Darkify", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            return;
+
+        RunExplorerExtensionsScript("Restore");
+    }
+
+    private void RunExplorerExtensionsScript(string mode)
+    {
+        string scriptPath = System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "Set-ExplorerFileExtensions.ps1");
+        if (!System.IO.File.Exists(scriptPath))
+        {
+            MessageBox.Show(_isPersian ? "فایل تنظیمات پسوند Explorer پیدا نشد." : "The Explorer file-extension module was not found.",
+                "Win11 Darkify", MessageBoxButton.OK, MessageBoxImage.Error);
+            return;
+        }
+
+        try
+        {
+            var start = new ProcessStartInfo
+            {
+                FileName = "powershell.exe",
+                Arguments = $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"{scriptPath}\" -Mode {mode}",
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            };
+            using Process process = Process.Start(start) ?? throw new InvalidOperationException("PowerShell could not be started.");
+            string output = process.StandardOutput.ReadToEnd();
+            string error = process.StandardError.ReadToEnd();
+            process.WaitForExit();
+
+            if (process.ExitCode == 0)
+            {
+                SystemStatus.Text = _isPersian
+                    ? (mode == "Apply" ? "نمایش پسوند فایل‌ها فعال شد؛ تنظیم قبلی ذخیره شده است." : "تنظیم قبلی نمایش پسوند فایل‌ها بازگردانی شد.")
+                    : (mode == "Apply" ? "File extensions are visible; the previous setting was backed up." : "Previous file-extension visibility setting restored.");
+                if (!string.IsNullOrWhiteSpace(output))
+                    MessageBox.Show(output.Trim(), "Win11 Darkify", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            else
+            {
+                string detail = string.IsNullOrWhiteSpace(error) ? output : error;
+                MessageBox.Show(_isPersian ? $"تغییر تنظیم پسوندها ناموفق بود:\n{detail}" : $"Could not change the file-extension setting:\n{detail}",
+                    "Win11 Darkify", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(_isPersian ? $"اجرای ماژول ناموفق بود:\n{ex.Message}" : $"Could not run the file-extension module:\n{ex.Message}",
+                "Win11 Darkify", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
     private void TaskbarGlassButton_Click(object sender, RoutedEventArgs e)
     {
         if (_taskbarGlassApplied)
@@ -346,6 +416,8 @@ public partial class MainWindow : Window
         RestoreIconsButton.Content = _isPersian ? "بازگردانی آیکون پوشه‌ها" : "Restore folder icons";
         ExplorerDarkModeButton.Content = _isPersian ? "فعال‌سازی حالت تاریک Explorer" : "Enable Explorer dark mode";
         RestoreExplorerThemeButton.Content = _isPersian ? "بازگردانی تم Explorer" : "Restore Explorer theme";
+        ShowExtensionsButton.Content = _isPersian ? "نمایش پسوند فایل‌ها" : "Show file extensions";
+        RestoreExtensionsButton.Content = _isPersian ? "بازگردانی تنظیم پسوندها" : "Restore extension setting";
         RestoreButton.Content = _isPersian ? "ایمنی و بازگردانی" : "Safety & restore";
         SystemHeading.Text = _isPersian ? "نمای کلی سیستم" : "System overview";
         ModulesHeading.Text = _isPersian ? "ماژول‌های شخصی‌سازی" : "Customization modules";
