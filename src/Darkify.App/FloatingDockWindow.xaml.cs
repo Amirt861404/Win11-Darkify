@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Windows;
+using System.Windows.Media.Animation;
 
 namespace Darkify.App;
 
@@ -16,11 +17,30 @@ public partial class FloatingDockWindow : Window
         Top = area.Bottom - Height - 18;
     }
 
-    private static void Launch(string target)
+    private void Window_Loaded(object sender, RoutedEventArgs e)
+    {
+        var entrance = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(240))
+        {
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+        };
+        var rise = new DoubleAnimation(18, 0, TimeSpan.FromMilliseconds(300))
+        {
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+        };
+        BeginAnimation(OpacityProperty, entrance);
+        DockOffset.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty, rise);
+    }
+
+    private static void Launch(string target, string? arguments = null)
     {
         try
         {
-            Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = target,
+                Arguments = arguments ?? string.Empty,
+                UseShellExecute = true
+            });
         }
         catch (Exception ex)
         {
@@ -29,10 +49,14 @@ public partial class FloatingDockWindow : Window
         }
     }
 
-    private void StartButton_Click(object sender, RoutedEventArgs e) => Launch("explorer.exe");
-    private void FilesButton_Click(object sender, RoutedEventArgs e) => Launch("explorer.exe");
+    private void StartButton_Click(object sender, RoutedEventArgs e) =>
+        Launch("explorer.exe", "shell:AppsFolder");
+
+    private void FilesButton_Click(object sender, RoutedEventArgs e) =>
+        Launch("explorer.exe", "shell:MyComputerFolder");
+
     private void SettingsButton_Click(object sender, RoutedEventArgs e) => Launch("ms-settings:");
-    
+
     private void DarkifyButton_Click(object sender, RoutedEventArgs e)
     {
         _owner.Show();
