@@ -131,7 +131,8 @@ foreach ($entry in $snapshot) {
         $key = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey([string]$entry.Path)
         try {
             if ($entry.ValueExisted) {
-                $key.SetValue('', [string]$entry.Value, [Microsoft.Win32.RegistryValueKind]::$([string]$entry.Kind))
+                $originalKind = [System.Enum]::Parse([Microsoft.Win32.RegistryValueKind], [string]$entry.Kind)
+                $key.SetValue('', [string]$entry.Value, $originalKind)
             } else {
                 $key.DeleteValue('', $false)
             }
