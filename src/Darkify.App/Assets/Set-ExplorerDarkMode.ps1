@@ -86,7 +86,7 @@ if ($null -eq $key -and $backup.KeyExisted) {
 if ($key) {
     try {
         if ($backup.ValueExists) {
-            $kind = [Microsoft.Win32.RegistryValueKind]::$($backup.Kind)
+            $kind = [System.Enum]::Parse([Microsoft.Win32.RegistryValueKind], [string]$backup.Kind)
             $key.SetValue($valueName, $backup.Value, $kind)
         }
         else {
@@ -99,6 +99,22 @@ if ($key) {
 }
 elseif ($backup.ValueExists) {
     throw 'The original theme key is missing and could not be restored.'
+}
+
+if (-not $backup.KeyExisted) {
+    $checkKey = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($relativeKey, $false)
+    if ($checkKey) {
+        try {
+            if ($checkKey.GetValueNames().Count -eq 0 -and $checkKey.GetSubKeyNames().Count -eq 0) {
+                $checkKey.Dispose()
+                $checkKey = $null
+                [Microsoft.Win32.Registry]::CurrentUser.DeleteSubKey($relativeKey, $false)
+            }
+        }
+        finally {
+            if ($checkKey) { $checkKey.Dispose() }
+        }
+    }
 }
 
 Remove-Item -LiteralPath $backupPath -Force

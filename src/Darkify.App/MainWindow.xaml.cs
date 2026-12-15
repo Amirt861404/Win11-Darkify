@@ -144,6 +144,13 @@ public partial class MainWindow : Window
         if (MessageBox.Show(warning, "Win11 Darkify", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
             return;
 
+        if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 17763))
+        {
+            MessageBox.Show(_isPersian ? "حالت تاریک File Explorer به Windows 10 نسخه 1809 یا جدیدتر نیاز دارد." : "File Explorer dark mode requires Windows 10 version 1809 or newer.",
+                "Win11 Darkify", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
         RunExplorerThemeScript("Apply");
     }
 
