@@ -286,6 +286,101 @@ public partial class MainWindow : Window
         }
     }
 
+    private void ShowHiddenFilesButton_Click(object sender, RoutedEventArgs e)
+    {
+        string warning = _isPersian
+            ? "این گزینه فایل‌ها و پوشه‌های مخفی معمولی را در File Explorer نمایش می‌دهد؛ فایل‌های محافظت‌شده سیستم‌عامل همچنان مخفی می‌مانند. تنظیم قبلی پشتیبان‌گیری می‌شود. ادامه می‌دهی؟"
+            : "This shows normally hidden files and folders in File Explorer. Protected operating-system files remain hidden. The previous setting is backed up. Continue?";
+        if (MessageBox.Show(warning, "Win11 Darkify", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            return;
+
+        RunExplorerPreferenceScript("ShowHiddenFiles", "Apply");
+    }
+
+    private void RestoreHiddenFilesButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (MessageBox.Show(_isPersian ? "تنظیم قبلی نمایش فایل‌های مخفی بازگردانی شود؟" : "Restore the previous hidden-files visibility setting?",
+            "Win11 Darkify", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            return;
+
+        RunExplorerPreferenceScript("ShowHiddenFiles", "Restore");
+    }
+
+    private void OpenToThisPCButton_Click(object sender, RoutedEventArgs e)
+    {
+        string warning = _isPersian
+            ? "از این پس File Explorer به‌جای Home/Quick access با صفحه This PC باز می‌شود. تنظیم قبلی پشتیبان‌گیری می‌شود. ادامه می‌دهی؟"
+            : "File Explorer will open to This PC instead of Home/Quick access. The previous setting is backed up. Continue?";
+        if (MessageBox.Show(warning, "Win11 Darkify", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            return;
+
+        RunExplorerPreferenceScript("OpenToThisPC", "Apply");
+    }
+
+    private void RestoreLaunchLocationButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (MessageBox.Show(_isPersian ? "محل شروع قبلی File Explorer بازگردانی شود؟" : "Restore the previous File Explorer start location?",
+            "Win11 Darkify", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            return;
+
+        RunExplorerPreferenceScript("OpenToThisPC", "Restore");
+    }
+
+    private void RunExplorerPreferenceScript(string feature, string mode)
+    {
+        string scriptPath = System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "Set-ExplorerPreferences.ps1");
+        if (!System.IO.File.Exists(scriptPath))
+        {
+            MessageBox.Show(_isPersian ? "فایل تنظیمات Explorer پیدا نشد." : "The Explorer preferences module was not found.",
+                "Win11 Darkify", MessageBoxButton.OK, MessageBoxImage.Error);
+            return;
+        }
+
+        try
+        {
+            var start = new ProcessStartInfo
+            {
+                FileName = "powershell.exe",
+                Arguments = $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"{scriptPath}\" -Feature {feature} -Mode {mode}",
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            };
+            using Process process = Process.Start(start) ?? throw new InvalidOperationException("PowerShell could not be started.");
+            string output = process.StandardOutput.ReadToEnd();
+            string error = process.StandardError.ReadToEnd();
+            process.WaitForExit();
+
+            if (process.ExitCode == 0)
+            {
+                string status = feature switch
+                {
+                    "ShowHiddenFiles" => mode == "Apply"
+                        ? (_isPersian ? "نمایش فایل‌های مخفی فعال شد؛ فایل‌های محافظت‌شده سیستم همچنان مخفی‌اند." : "Hidden files are visible; protected system files remain hidden.")
+                        : (_isPersian ? "تنظیم قبلی فایل‌های مخفی بازگردانی شد." : "Previous hidden-files setting restored."),
+                    _ => mode == "Apply"
+                        ? (_isPersian ? "File Explorer اکنون با This PC باز می‌شود." : "File Explorer will now open to This PC.")
+                        : (_isPersian ? "محل شروع قبلی Explorer بازگردانی شد." : "Previous Explorer start location restored.")
+                };
+                SystemStatus.Text = status;
+                if (!string.IsNullOrWhiteSpace(output))
+                    MessageBox.Show(output.Trim(), "Win11 Darkify", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            else
+            {
+                string detail = string.IsNullOrWhiteSpace(error) ? output : error;
+                MessageBox.Show(_isPersian ? $"تغییر تنظیم Explorer ناموفق بود:\n{detail}" : $"Could not change the Explorer preference:\n{detail}",
+                    "Win11 Darkify", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(_isPersian ? $"اجرای ماژول ناموفق بود:\n{ex.Message}" : $"Could not run the Explorer preferences module:\n{ex.Message}",
+                "Win11 Darkify", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
     private void TaskbarGlassButton_Click(object sender, RoutedEventArgs e)
     {
         if (_taskbarGlassApplied)
@@ -418,6 +513,10 @@ public partial class MainWindow : Window
         RestoreExplorerThemeButton.Content = _isPersian ? "بازگردانی تم Explorer" : "Restore Explorer theme";
         ShowExtensionsButton.Content = _isPersian ? "نمایش پسوند فایل‌ها" : "Show file extensions";
         RestoreExtensionsButton.Content = _isPersian ? "بازگردانی تنظیم پسوندها" : "Restore extension setting";
+        ShowHiddenFilesButton.Content = _isPersian ? "نمایش فایل‌های مخفی" : "Show hidden files";
+        RestoreHiddenFilesButton.Content = _isPersian ? "بازگردانی تنظیم فایل‌های مخفی" : "Restore hidden files setting";
+        OpenToThisPCButton.Content = _isPersian ? "بازشدن Explorer روی This PC" : "Open Explorer to This PC";
+        RestoreLaunchLocationButton.Content = _isPersian ? "بازگردانی محل شروع Explorer" : "Restore Explorer start location";
         RestoreButton.Content = _isPersian ? "ایمنی و بازگردانی" : "Safety & restore";
         SystemHeading.Text = _isPersian ? "نمای کلی سیستم" : "System overview";
         ModulesHeading.Text = _isPersian ? "ماژول‌های شخصی‌سازی" : "Customization modules";
