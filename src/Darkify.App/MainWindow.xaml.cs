@@ -10,6 +10,7 @@ public partial class MainWindow : Window
     private bool _isPersian;
     private bool _darkPreview;
     private FloatingDockWindow? _dockWindow;
+    private bool _taskbarGlassApplied;
 
     public MainWindow()
     {
@@ -63,6 +64,77 @@ public partial class MainWindow : Window
             : "Floating dock is active; the original Windows taskbar is unchanged.";
     }
 
+    private void TaskbarGlassButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_taskbarGlassApplied)
+        {
+            SystemStatus.Text = _isPersian
+                ? "افکت شیشه‌ای تسک‌بار هم‌اکنون فعال است."
+                : "Taskbar glass is already enabled.";
+            return;
+        }
+
+        string warning = _isPersian
+            ? "این کار افکت شیشه‌ای/محو را روی تسک‌بار اصلی ویندوز فعال می‌کند. برای بازگردانی از «ایمنی و بازگردانی» استفاده کن. ممکن است با بعضی ابزارهای شخصی‌سازی تسک‌بار تداخل داشته باشد. ادامه می‌دهی؟"
+            : "This applies a blur/glass effect to the real Windows taskbar. Use Safety & restore to reset the effect. It may conflict with other taskbar customization tools. Continue?";
+        if (MessageBox.Show(warning, "Win11 Darkify", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            return;
+
+        if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 17134))
+        {
+            MessageBox.Show(_isPersian ? "این افکت به Windows 10 نسخه 1803 یا جدیدتر نیاز دارد." : "This effect requires Windows 10 version 1803 or newer.",
+                "Win11 Darkify", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        if (SetTaskbarAccent(3, unchecked((int)0xCC171D29)))
+        {
+            _taskbarGlassApplied = true;
+            TaskbarGlassButton.IsEnabled = false;
+            SystemStatus.Text = _isPersian
+                ? "افکت شیشه‌ای روی تسک‌بار اصلی اعمال شد."
+                : "Glass effect applied to the real Windows taskbar.";
+        }
+        else
+        {
+            int error = Marshal.GetLastWin32Error();
+            MessageBox.Show(_isPersian ? $"اعمال افکت ناموفق بود. کد خطا: {error}" : $"Could not apply the taskbar effect. Error: {error}",
+                "Win11 Darkify", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private bool SetTaskbarAccent(int state, int gradientColor)
+    {
+        IntPtr taskbar = FindWindow("Shell_TrayWnd", null);
+        if (taskbar == IntPtr.Zero)
+            return false;
+
+        var policy = new AccentPolicy
+        {
+            AccentState = state,
+            AccentFlags = 2,
+            GradientColor = gradientColor,
+            AnimationId = 0
+        };
+
+        IntPtr memory = Marshal.AllocHGlobal(Marshal.SizeOf<AccentPolicy>());
+        try
+        {
+            Marshal.StructureToPtr(policy, memory, false);
+            var data = new WindowCompositionAttributeData
+            {
+                Attribute = 19,
+                Data = memory,
+                SizeOfData = Marshal.SizeOf<AccentPolicy>()
+            };
+            return SetWindowCompositionAttribute(taskbar, ref data);
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(memory);
+        }
+    }
+
     private void ThemeButton_Click(object sender, RoutedEventArgs e)
     {
         _darkPreview = !_darkPreview;
@@ -78,11 +150,29 @@ public partial class MainWindow : Window
 
     private void RestoreButton_Click(object sender, RoutedEventArgs e)
     {
-        string message = _isPersian
-            ? "این نسخه فقط پیش‌نمایش داخل برنامه را تغییر می‌دهد و تنظیمات ویندوز را دست‌کاری نمی‌کند. بنابراین تغییری در سیستم برای بازگردانی وجود ندارد."
-            : "This preview only changes this app window and does not modify Windows settings. There are no system changes to restore.";
+        if (!_taskbarGlassApplied)
+        {
+            MessageBox.Show(_isPersian
+                ? "افکتی از طرف این برنامه روی تسک‌بار اعمال نشده است."
+                : "No taskbar effect from this app is currently active.",
+                "Win11 Darkify", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
 
-        MessageBox.Show(message, "Win11 Darkify", MessageBoxButton.OK, MessageBoxImage.Information);
+        if (SetTaskbarAccent(0, 0))
+        {
+            _taskbarGlassApplied = false;
+            TaskbarGlassButton.IsEnabled = true;
+            SystemStatus.Text = _isPersian
+                ? "افکت اعمال‌شده توسط برنامه پاک شد. ظاهر پیش‌فرض ویندوز بازیابی شد."
+                : "The effect applied by this app was reset. Windows default taskbar styling was restored.";
+        }
+        else
+        {
+            int error = Marshal.GetLastWin32Error();
+            MessageBox.Show(_isPersian ? $"بازگردانی ناموفق بود. کد خطا: {error}" : $"Could not reset the taskbar effect. Error: {error}",
+                "Win11 Darkify", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
     }
 
     private void LanguageButton_Click(object sender, RoutedEventArgs e)
@@ -102,6 +192,7 @@ public partial class MainWindow : Window
         ScanButton.Content = _isPersian ? "بررسی این رایانه" : "Scan this PC";
         ThemeButton.Content = _isPersian ? "پیش‌نمایش Dark Glass" : "Preview Dark Glass";
         DockButton.Content = _isPersian ? "اجرای داک شناور" : "Launch floating dock";
+        TaskbarGlassButton.Content = _isPersian ? "اعمال افکت شیشه‌ای تسک‌بار" : "Apply taskbar glass";
         RestoreButton.Content = _isPersian ? "ایمنی و بازگردانی" : "Safety & restore";
         SystemHeading.Text = _isPersian ? "نمای کلی سیستم" : "System overview";
         ModulesHeading.Text = _isPersian ? "ماژول‌های شخصی‌سازی" : "Customization modules";
@@ -171,6 +262,30 @@ public partial class MainWindow : Window
             return "Unavailable";
         }
     }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct AccentPolicy
+    {
+        public int AccentState;
+        public int AccentFlags;
+        public int GradientColor;
+        public int AnimationId;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct WindowCompositionAttributeData
+    {
+        public int Attribute;
+        public IntPtr Data;
+        public int SizeOfData;
+    }
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr FindWindow(string? className, string? windowName);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetWindowCompositionAttribute(IntPtr hwnd, ref WindowCompositionAttributeData data);
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
     private struct MemoryStatusEx
