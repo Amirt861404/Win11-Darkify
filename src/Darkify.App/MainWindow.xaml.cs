@@ -1,11 +1,14 @@
 using Microsoft.Win32;
+using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Media;
 
 namespace Darkify.App;
 
 public partial class MainWindow : Window
 {
     private bool _isPersian;
+    private bool _darkPreview;
 
     public MainWindow()
     {
@@ -25,21 +28,42 @@ public partial class MainWindow : Window
             @"SOFTWARE\Microsoft\Windows NT\CurrentVersion",
             "DisplayVersion") ?? "Unknown version";
 
-        string version = $"{productName} · {displayVersion}";
-        string architecture = Environment.Is64BitOperatingSystem ? "64-bit" : "32-bit";
-        double memoryGb = GetInstalledMemoryGb();
+        string build = ReadRegistryValue(
+            Registry.LocalMachine,
+            @"SOFTWARE\Microsoft\Windows NT\CurrentVersion",
+            "CurrentBuildNumber") ?? "Unknown";
 
-        OsLabel.Text = _isPersian ? $"سیستم‌عامل: {version}" : $"Operating system: {version}";
+        string architecture = Environment.Is64BitOperatingSystem ? "64-bit" : "32-bit";
+        double memoryGb = GetInstalledRamGb();
+        string gpu = GetGraphicsAdapters();
+
+        OsLabel.Text = _isPersian
+            ? $"سیستم‌عامل: {productName} · نسخه {displayVersion} · بیلد {build}"
+            : $"Operating system: {productName} · {displayVersion} · Build {build}";
         ArchitectureLabel.Text = _isPersian ? $"معماری: {architecture}" : $"Architecture: {architecture}";
-        MemoryLabel.Text = _isPersian ? $"حافظه نصب‌شده: حدود {memoryGb:0.#} GB" : $"Installed memory: about {memoryGb:0.#} GB";
-        SystemStatus.Text = _isPersian ? "اسکن اولیه با موفقیت انجام شد." : "Initial scan completed successfully.";
+        MemoryLabel.Text = _isPersian ? $"رم نصب‌شده: {memoryGb:0.0} گیگابایت" : $"Installed RAM: {memoryGb:0.0} GB";
+        GpuLabel.Text = _isPersian ? $"کارت گرافیک: {gpu}" : $"Graphics: {gpu}";
+        SystemStatus.Text = _isPersian ? "بررسی مشخصات سیستم کامل شد." : "System scan completed.";
+    }
+
+    private void ThemeButton_Click(object sender, RoutedEventArgs e)
+    {
+        _darkPreview = !_darkPreview;
+        Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(
+            _darkPreview ? "#FF05070B" : "#FF0B0D12"));
+        ThemeButton.Content = _isPersian
+            ? (_darkPreview ? "بازگشت از پیش‌نمایش" : "پیش‌نمایش Dark Glass")
+            : (_darkPreview ? "Exit theme preview" : "Preview Dark Glass");
+        SystemStatus.Text = _isPersian
+            ? "پیش‌نمایش فقط روی پنجره برنامه اعمال شده است."
+            : "Preview is applied to this app window only.";
     }
 
     private void RestoreButton_Click(object sender, RoutedEventArgs e)
     {
         string message = _isPersian
-            ? "در نسخه اولیه هیچ تغییری در سیستم اعمال نشده است؛ بنابراین چیزی برای بازگردانی وجود ندارد."
-            : "This preview has not changed your system, so there is nothing to restore yet.";
+            ? "این نسخه فقط پیش‌نمایش داخل برنامه را تغییر می‌دهد و تنظیمات ویندوز را دست‌کاری نمی‌کند. بنابراین تغییری در سیستم برای بازگردانی وجود ندارد."
+            : "This preview only changes this app window and does not modify Windows settings. There are no system changes to restore.";
 
         MessageBox.Show(message, "Win11 Darkify", MessageBoxButton.OK, MessageBoxImage.Information);
     }
@@ -52,29 +76,34 @@ public partial class MainWindow : Window
 
     private void ApplyLanguage()
     {
-        Title = "Win11 Darkify";
         LanguageButton.Content = _isPersian ? "English" : "فارسی";
-        TitleText.Text = "Win11 Darkify";
-        SubtitleText.Text = _isPersian ? "میزکار ویندوز، با ظاهری تیره و مدرن." : "A calmer, darker Windows desktop.";
-        WelcomeText.Text = _isPersian ? "میزکار خودت را دوباره طراحی کن." : "Your desktop, thoughtfully redesigned.";
+        SubtitleText.Text = _isPersian ? "میزکار ویندوز، با ظاهری مدرن و مطابق سلیقه تو." : "A modern Windows desktop, shaped around you.";
+        WelcomeText.Text = _isPersian ? "میزکارت را با دقت بازطراحی کن." : "Your desktop, thoughtfully redesigned.";
         WelcomeDescription.Text = _isPersian
-            ? "تغییرات ظاهری را از یک جا پیش‌نمایش و مدیریت کن. هر تغییر سیستمی به تأیید تو نیاز دارد."
-            : "Preview and manage Windows appearance changes from one place. System changes will require your confirmation.";
+            ? "مشخصات رایانه را بررسی و ظاهر Dark Glass را پیش‌نمایش کن. در این نسخه هیچ تغییری خارج از برنامه اعمال نمی‌شود."
+            : "Inspect your PC and preview the Dark Glass look. Nothing is changed outside this app in this preview build.";
         ScanButton.Content = _isPersian ? "بررسی این رایانه" : "Scan this PC";
-        RestoreButton.Content = _isPersian ? "بازیابی و ایمنی" : "Restore & safety";
+        ThemeButton.Content = _isPersian ? "پیش‌نمایش Dark Glass" : "Preview Dark Glass";
+        RestoreButton.Content = _isPersian ? "ایمنی و بازگردانی" : "Safety & restore";
         SystemHeading.Text = _isPersian ? "نمای کلی سیستم" : "System overview";
         ModulesHeading.Text = _isPersian ? "ماژول‌های شخصی‌سازی" : "Customization modules";
         TaskbarText.Text = _isPersian ? "تسک‌بار شناور" : "Floating taskbar";
-        TaskbarDescription.Text = _isPersian ? "ماژول برنامه‌ریزی‌شده · پیش از اعمال، سازگاری بررسی می‌شود." : "Planned module · review compatibility before applying.";
+        TaskbarDescription.Text = _isPersian
+            ? "در برنامه‌ریزی · تغییرات پوسته ویندوز در این نسخه فعال نیست."
+            : "Planned · Windows shell changes are not enabled in this preview.";
         GlassText.Text = _isPersian ? "تم شیشه‌ای تیره" : "Dark Glass theme";
-        GlassDescription.Text = _isPersian ? "ماژول برنامه‌ریزی‌شده · ابتدا پیش‌نمایش تم آماده می‌شود." : "Planned module · theme preview comes first.";
-        RestoreInfo.Text = _isPersian ? "ایمنی در اولویت" : "Safety first";
-        RestoreDescription.Text = _isPersian
-            ? "این نسخه اولیه هیچ تغییری در رجیستری یا فایل‌های سیستمی ایجاد نمی‌کند."
-            : "No registry or system-file changes are made by this initial preview.";
+        GlassDescription.Text = _isPersian
+            ? "پیش‌نمایش فقط ظاهر همین برنامه را تغییر می‌دهد؛ پشتیبانی سراسری در دست توسعه است."
+            : "Preview changes this app only; system-wide theme support is in development.";
+        SafetyHeading.Text = _isPersian ? "ایمنی در اولویت" : "Safety first";
+        SafetyDescription.Text = _isPersian
+            ? "این نسخه رجیستری، تسک‌بار یا فایل‌های محافظت‌شده ویندوز را تغییر نمی‌دهد."
+            : "No registry, taskbar, or protected system-file changes are made by this preview.";
         FooterText.Text = _isPersian
-            ? "Win11 Darkify · نسخه پیش‌نمایش · شخصی‌سازی ظاهر ویندوز، نه ارتقای سیستم‌عامل"
-            : "Win11 Darkify · Preview build · Windows appearance customization, not an OS upgrade";
+            ? "نسخه پیش‌نمایش · شخصی‌سازی ظاهر، نه ارتقای سیستم‌عامل"
+            : "Preview build · Appearance customization, not an operating-system upgrade";
+        if (SystemStatus.Text == "Run a scan to inspect this PC." || SystemStatus.Text == "برای بررسی رایانه، اسکن را اجرا کن.")
+            SystemStatus.Text = _isPersian ? "برای بررسی رایانه، اسکن را اجرا کن." : "Run a scan to inspect this PC.";
     }
 
     private static string? ReadRegistryValue(RegistryKey root, string subKey, string valueName)
@@ -90,10 +119,56 @@ public partial class MainWindow : Window
         }
     }
 
-    private static double GetInstalledMemoryGb()
+    private static double GetInstalledRamGb()
     {
-        // Avoids extra dependencies; this is a safe estimate based on GC's available memory.
-        // The value is process-visible memory, so label it as an estimate.
-        return Math.Round(GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / 1024d / 1024d / 1024d, 1);
+        var status = new MemoryStatusEx { Length = (uint)Marshal.SizeOf<MemoryStatusEx>() };
+        return GlobalMemoryStatusEx(ref status)
+            ? Math.Round(status.TotalPhysical / 1024d / 1024d / 1024d, 1)
+            : 0;
     }
+
+    private static string GetGraphicsAdapters()
+    {
+        const string displayClass = @"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}";
+        try
+        {
+            using RegistryKey? root = Registry.LocalMachine.OpenSubKey(displayClass);
+            if (root is null) return "Not detected";
+            var names = root.GetSubKeyNames()
+                .Where(name => name.Length == 4 && name.All(char.IsDigit))
+                .Select(name =>
+                {
+                    using RegistryKey? adapter = root.OpenSubKey(name);
+                    return adapter?.GetValue("DriverDesc")?.ToString();
+                })
+                .Where(name => !string.IsNullOrWhiteSpace(name) &&
+                               !name.Contains("Microsoft Basic", StringComparison.OrdinalIgnoreCase))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+
+            return names.Length == 0 ? "Not detected" : string.Join(", ", names);
+        }
+        catch
+        {
+            return "Unavailable";
+        }
+    }
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
+    private struct MemoryStatusEx
+    {
+        public uint Length;
+        public uint MemoryLoad;
+        public ulong TotalPhysical;
+        public ulong AvailablePhysical;
+        public ulong TotalPageFile;
+        public ulong AvailablePageFile;
+        public ulong TotalVirtual;
+        public ulong AvailableVirtual;
+        public ulong AvailableExtendedVirtual;
+    }
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GlobalMemoryStatusEx(ref MemoryStatusEx buffer);
 }
