@@ -28,7 +28,7 @@ public partial class FloatingDockWindow : Window
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
         };
         BeginAnimation(OpacityProperty, entrance);
-        DockOffset.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty, rise);
+        (DockSurface.RenderTransform as System.Windows.Media.TranslateTransform)?.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty, rise);
     }
 
     private static void Launch(string target, string? arguments = null)
