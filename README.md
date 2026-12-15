@@ -17,13 +17,14 @@ These packages contain the current preview app. The installer does not enable sy
 
 To download them, open the repository's **Actions** tab, select the latest successful **Build and Package** run, and download the `Win11-Darkify-Windows-x64` artifact.
 
-The repository currently contains a starter WPF application:
+The repository currently contains an early WPF application with:
 
 - Persian / English interface toggle
 - Basic Windows edition, display-version, and architecture scan
 - Initial memory-availability estimate
 - Safety-first restore placeholder
-- No registry, shell, or protected system-file modifications in this preview
+- A separate, always-on-top floating launcher with Apps, Files, Settings, and a shortcut back to Darkify
+- No registry, shell, or protected system-file modifications; the floating launcher does not replace the Windows taskbar
 
 The application is an early scaffold, not yet a complete customizer or installer.
 
@@ -49,7 +50,8 @@ dotnet run --project .\src\Darkify.App\Darkify.App.csproj
 - [x] Basic system information scan
 - [ ] Accurate hardware inventory (including GPU and installed RAM)
 - [ ] Dark Glass theme preview and reversible application
-- [ ] Floating taskbar configuration with compatibility checks
+- [x] Independent floating launcher (non-replacement overlay; Windows taskbar remains intact)
+- [ ] True shell-integrated floating taskbar configuration with compatibility checks
 - [ ] Windows 11-inspired icon and wallpaper packs
 - [ ] Explorer appearance options
 - [ ] Backup and restore workflow
