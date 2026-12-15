@@ -48,6 +48,8 @@
                     <Button x:Name="ThemeButton" Content="Preview Dark Glass" Style="{StaticResource ActionButton}" Click="ThemeButton_Click"/>
                     <Button x:Name="DockButton" Content="Launch floating dock" Style="{StaticResource ActionButton}" Click="DockButton_Click"/>
                     <Button x:Name="TaskbarGlassButton" Content="Apply taskbar glass" Style="{StaticResource ActionButton}" Click="TaskbarGlassButton_Click"/>
+                    <Button x:Name="FolderIconsButton" Content="Apply Windows 11 folder icons" Style="{StaticResource ActionButton}" Click="FolderIconsButton_Click"/>
+                    <Button x:Name="RestoreIconsButton" Content="Restore folder icons" Style="{StaticResource ActionButton}" Click="RestoreIconsButton_Click"/>
                     <Button x:Name="RestoreButton" Content="Safety &amp; restore" Style="{StaticResource ActionButton}" Click="RestoreButton_Click"/>
                 </WrapPanel>
             </StackPanel>
