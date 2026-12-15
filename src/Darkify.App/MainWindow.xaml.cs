@@ -360,7 +360,7 @@ public partial class MainWindow : Window
         SafetyHeading.Text = _isPersian ? "ایمنی در اولویت" : "Safety first";
         SafetyDescription.Text = _isPersian
             ? "تغییرات ویندوز فقط با تأیید تو و در محدوده حساب کاربری انجام می‌شوند؛ فایل‌های سیستمی جایگزین نمی‌شوند."
-            : "Windows changes are opt-in and per-user; protected system files are never replaced."
+            : "Windows changes are opt-in and per-user; protected system files are never replaced.";
         FooterText.Text = _isPersian
             ? "نسخه پیش‌نمایش · شخصی‌سازی ظاهر، نه ارتقای سیستم‌عامل"
             : "Preview build · Appearance customization, not an operating-system upgrade";
