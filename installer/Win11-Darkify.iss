@@ -1,5 +1,5 @@
 #ifndef SourceDir
-  #define SourceDir "publish\win-x64"
+  #define SourceDir "..\publish\win-x64"
 #endif
 
 [Setup]
@@ -13,7 +13,7 @@ DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64
 ArchitecturesInstallIn64BitMode=x64
-OutputDir=..\\artifacts
+OutputDir=..\artifacts
 OutputBaseFilename=Win11-Darkify-Setup-1.0.0
 Compression=lzma2
 SolidCompression=yes
