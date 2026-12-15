@@ -47,6 +47,22 @@ public partial class MainWindow : Window
         SystemStatus.Text = _isPersian ? "بررسی مشخصات سیستم کامل شد." : "System scan completed.";
     }
 
+    private void DockButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_dockWindow is { IsVisible: true })
+        {
+            _dockWindow.Activate();
+            return;
+        }
+
+        _dockWindow = new FloatingDockWindow(this);
+        _dockWindow.Closed += (_, _) => _dockWindow = null;
+        _dockWindow.Show();
+        SystemStatus.Text = _isPersian
+            ? "داک شناور فعال شد؛ تسک‌بار اصلی ویندوز دست‌نخورده باقی می‌ماند."
+            : "Floating dock is active; the original Windows taskbar is unchanged.";
+    }
+
     private void ThemeButton_Click(object sender, RoutedEventArgs e)
     {
         _darkPreview = !_darkPreview;
