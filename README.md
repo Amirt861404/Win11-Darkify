@@ -13,7 +13,7 @@ The Windows CI workflow now builds a self-contained `win-x64` publish and packag
 - `Win11-Darkify-Setup-1.0.0.exe` — per-user installer (no administrator rights required)
 - `Win11-Darkify-Portable-win-x64.zip` — portable application package
 
-These packages contain the current preview app. The installer does not apply any system changes automatically. Taskbar glass and folder icon customization are opt-in and must be enabled manually from the app.
+These packages contain the current preview app. The installer does not apply any system changes automatically. Taskbar glass, folder icons, and the Windows app dark-mode setting are opt-in and must be enabled manually from the app.
 
 To download them, open the repository's **Actions** tab, select the latest successful **Build and Package** run, and download the `Win11-Darkify-Windows-x64` artifact.
 
@@ -27,7 +27,8 @@ The repository currently contains an early WPF application with:
 - An opt-in Windows taskbar blur/glass effect using the Windows composition API, with an explicit confirmation and in-app reset
 - An opt-in Windows 11-inspired folder icon pack for the current user; it generates its own ICO asset, backs up existing per-user `Directory` and `Folder` icon values, and provides a restore action
 - Explorer icon refresh notification after applying or restoring the folder icon pack; some cached icons may require restarting Explorer or signing out
-- The taskbar effect is a visual overlay only; it does not replace Explorer, alter taskbar layout, or modify registry/protected system files
+- An opt-in per-user Windows app dark-mode toggle that can enable dark appearance in File Explorer and other compatible apps; the previous `AppsUseLightTheme` value is backed up and can be restored
+- The taskbar effect is a visual overlay only; it does not replace Explorer or alter taskbar layout. Folder icon and app-theme modules use reversible per-user registry settings; no protected system files are replaced
 
 The application is an early scaffold, not yet a complete customizer or installer.
 
@@ -58,6 +59,7 @@ dotnet run --project .\src\Darkify.App\Darkify.App.csproj
 - [ ] Broader system-wide Windows 11-inspired icon and wallpaper packs
 - [x] Reversible per-user Windows 11-inspired folder icon pack
 - [x] First Fluent-style icon and entrance-animation pass for the floating launcher
+- [x] Reversible per-user Windows app dark-mode setting for File Explorer and compatible apps
 - [ ] Explorer appearance options beyond folder icons
 - [ ] Backup and restore workflow
 - [ ] Automatic mode and advanced manual controls

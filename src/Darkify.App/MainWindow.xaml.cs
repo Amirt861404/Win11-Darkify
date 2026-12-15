@@ -135,6 +135,80 @@ public partial class MainWindow : Window
         }
     }
 
+
+    private void ExplorerDarkModeButton_Click(object sender, RoutedEventArgs e)
+    {
+        string warning = _isPersian
+            ? "این گزینه حالت تاریک برنامه‌های ویندوز را برای حساب فعلی فعال می‌کند؛ File Explorer و سایر برنامه‌های سازگار ممکن است تیره شوند. مقدار قبلی قبل از تغییر ذخیره می‌شود. برای برگشت از «بازگردانی تم Explorer» استفاده کن. ادامه می‌دهی؟"
+            : "This enables Windows app dark mode for the current user. File Explorer and other compatible apps may become dark. The previous value is backed up first and can be restored with Restore Explorer theme. Continue?";
+        if (MessageBox.Show(warning, "Win11 Darkify", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            return;
+
+        RunExplorerThemeScript("Apply");
+    }
+
+    private void RestoreExplorerThemeButton_Click(object sender, RoutedEventArgs e)
+    {
+        string warning = _isPersian
+            ? "تنظیم حالت تاریک برنامه‌های ویندوز به مقدار ذخیره‌شده‌ی قبلی برمی‌گردد. ادامه می‌دهی؟"
+            : "This restores the Windows app theme value saved before Win11 Darkify changed it. Continue?";
+        if (MessageBox.Show(warning, "Win11 Darkify", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            return;
+
+        RunExplorerThemeScript("Restore");
+    }
+
+    private void RunExplorerThemeScript(string mode)
+    {
+        string scriptPath = System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "Set-ExplorerDarkMode.ps1");
+        if (!System.IO.File.Exists(scriptPath))
+        {
+            MessageBox.Show(_isPersian ? "فایل ماژول ظاهر Explorer پیدا نشد." : "The Explorer appearance module was not found.",
+                "Win11 Darkify", MessageBoxButton.OK, MessageBoxImage.Error);
+            return;
+        }
+
+        try
+        {
+            var start = new ProcessStartInfo
+            {
+                FileName = "powershell.exe",
+                Arguments = $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"{scriptPath}\" -Mode {mode}",
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            };
+            using Process process = Process.Start(start) ?? throw new InvalidOperationException("PowerShell could not be started.");
+            string output = process.StandardOutput.ReadToEnd();
+            string error = process.StandardError.ReadToEnd();
+            process.WaitForExit();
+
+            if (process.ExitCode == 0)
+            {
+                SystemStatus.Text = _isPersian
+                    ? (mode == "Apply" ? "حالت تاریک برنامه‌های ویندوز فعال شد؛ مقدار قبلی پشتیبان‌گیری شد." : "تنظیم تم قبلی ویندوز بازگردانی شد.")
+                    : (mode == "Apply" ? "Windows app dark mode enabled; previous value backed up." : "Previous Windows app theme setting restored.");
+                string note = _isPersian
+                    ? "برای تازه‌شدن کامل File Explorer ممکن است لازم باشد پنجره‌های آن را ببندی و دوباره باز کنی یا از حساب خارج و دوباره وارد شوی."
+                    : "To fully refresh File Explorer, close and reopen its windows; signing out and back in may be required.";
+                MessageBox.Show((string.IsNullOrWhiteSpace(output) ? string.Empty : output.Trim() + Environment.NewLine + Environment.NewLine) + note,
+                    "Win11 Darkify", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            else
+            {
+                string detail = string.IsNullOrWhiteSpace(error) ? output : error;
+                MessageBox.Show(_isPersian ? $"تغییر ظاهر Explorer ناموفق بود:\n{detail}" : $"Explorer appearance change failed:\n{detail}",
+                    "Win11 Darkify", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(_isPersian ? $"اجرای ماژول ناموفق بود:\n{ex.Message}" : $"Could not run the Explorer appearance module:\n{ex.Message}",
+                "Win11 Darkify", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
     private void TaskbarGlassButton_Click(object sender, RoutedEventArgs e)
     {
         if (_taskbarGlassApplied)
@@ -263,6 +337,8 @@ public partial class MainWindow : Window
         TaskbarGlassButton.Content = _isPersian ? "اعمال افکت شیشه‌ای تسک‌بار" : "Apply taskbar glass";
         FolderIconsButton.Content = _isPersian ? "اعمال آیکون پوشه‌های ویندوز ۱۱" : "Apply Windows 11 folder icons";
         RestoreIconsButton.Content = _isPersian ? "بازگردانی آیکون پوشه‌ها" : "Restore folder icons";
+        ExplorerDarkModeButton.Content = _isPersian ? "فعال‌سازی حالت تاریک Explorer" : "Enable Explorer dark mode";
+        RestoreExplorerThemeButton.Content = _isPersian ? "بازگردانی تم Explorer" : "Restore Explorer theme";
         RestoreButton.Content = _isPersian ? "ایمنی و بازگردانی" : "Safety & restore";
         SystemHeading.Text = _isPersian ? "نمای کلی سیستم" : "System overview";
         ModulesHeading.Text = _isPersian ? "ماژول‌های شخصی‌سازی" : "Customization modules";
@@ -276,8 +352,8 @@ public partial class MainWindow : Window
             : "Preview changes this app only; system-wide theme support is in development.";
         SafetyHeading.Text = _isPersian ? "ایمنی در اولویت" : "Safety first";
         SafetyDescription.Text = _isPersian
-            ? "این نسخه رجیستری، تسک‌بار یا فایل‌های محافظت‌شده ویندوز را تغییر نمی‌دهد."
-            : "No registry, taskbar, or protected system-file changes are made by this preview.";
+            ? "تغییرات ویندوز فقط با تأیید تو و در محدوده حساب کاربری انجام می‌شوند؛ فایل‌های سیستمی جایگزین نمی‌شوند."
+            : "Windows changes are opt-in and per-user; protected system files are never replaced."
         FooterText.Text = _isPersian
             ? "نسخه پیش‌نمایش · شخصی‌سازی ظاهر، نه ارتقای سیستم‌عامل"
             : "Preview build · Appearance customization, not an operating-system upgrade";
