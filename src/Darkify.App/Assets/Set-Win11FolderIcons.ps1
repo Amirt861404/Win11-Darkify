@@ -38,10 +38,12 @@ if ($Mode -eq 'Apply') {
             $keyExisted = $null -ne $key
             $valueExisted = $false
             $value = $null
+            $kind = 'String'
             if ($keyExisted) {
                 $valueExisted = $key.GetValueNames() -contains ''
                 if ($valueExisted) {
                     $value = $key.GetValue('', $null, [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
+                    $kind = [string]$key.GetValueKind('').ToString()
                 }
                 $key.Dispose()
             }
@@ -50,18 +52,19 @@ if ($Mode -eq 'Apply') {
                 KeyExisted = $keyExisted
                 ValueExisted = $valueExisted
                 Value = $value
+                Kind = $kind
             }
         }
         $snapshot | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $backupFile -Encoding UTF8
     }
 
     Add-Type -AssemblyName System.Drawing
-    $bitmap = New-Object System.Drawing.Bitmap 256, 256
+    $bitmap = [System.Drawing.Bitmap]::new(256, 256)
     $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
     $graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
     $graphics.Clear([System.Drawing.Color]::Transparent)
 
-    $folderPath = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $folderPath = [System.Drawing.Drawing2D.GraphicsPath]::new()
     $folderPath.AddPolygon([System.Drawing.Point[]]@(
         [System.Drawing.Point]::new(25, 68),
         [System.Drawing.Point]::new(25, 48),
@@ -71,14 +74,14 @@ if ($Mode -eq 'Apply') {
         [System.Drawing.Point]::new(224, 198),
         [System.Drawing.Point]::new(25, 198)
     ))
-    $folderBrush = New-Object System.Drawing.Drawing2D.LinearGradientBrush(
-        ([System.Drawing.Point]::new(30, 55)),
-        ([System.Drawing.Point]::new(220, 205)),
-        ([System.Drawing.Color]::FromArgb(255, 91, 157, 255)),
-        ([System.Drawing.Color]::FromArgb(255, 43, 91, 190))
+    $folderBrush = [System.Drawing.Drawing2D.LinearGradientBrush]::new(
+        [System.Drawing.Point]::new(30, 55),
+        [System.Drawing.Point]::new(220, 205),
+        [System.Drawing.Color]::FromArgb(255, 91, 157, 255),
+        [System.Drawing.Color]::FromArgb(255, 43, 91, 190)
     )
     $graphics.FillPath($folderBrush, $folderPath)
-    $shine = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(65, 255, 255, 255))
+    $shine = [System.Drawing.SolidBrush]::new([System.Drawing.Color]::FromArgb(65, 255, 255, 255))
     $graphics.FillRectangle($shine, 38, 84, 172, 12)
 
     $pngStream = New-Object System.IO.MemoryStream
@@ -128,7 +131,7 @@ foreach ($entry in $snapshot) {
         $key = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey([string]$entry.Path)
         try {
             if ($entry.ValueExisted) {
-                $key.SetValue('', [string]$entry.Value, [Microsoft.Win32.RegistryValueKind]::String)
+                $key.SetValue('', [string]$entry.Value, [Microsoft.Win32.RegistryValueKind]::$([string]$entry.Kind))
             } else {
                 $key.DeleteValue('', $false)
             }
