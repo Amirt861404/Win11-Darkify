@@ -13,7 +13,7 @@ The Windows CI workflow now builds a self-contained `win-x64` publish and packag
 - `Win11-Darkify-Setup-1.0.0.exe` — per-user installer (no administrator rights required)
 - `Win11-Darkify-Portable-win-x64.zip` — portable application package
 
-These packages contain the current preview app. The installer does not enable system-wide theming or a floating taskbar; those features remain on the roadmap.
+These packages contain the current preview app. The installer does not apply any system changes automatically. The taskbar glass effect is opt-in and must be enabled manually from the app.
 
 To download them, open the repository's **Actions** tab, select the latest successful **Build and Package** run, and download the `Win11-Darkify-Windows-x64` artifact.
 
@@ -24,7 +24,8 @@ The repository currently contains an early WPF application with:
 - Initial memory-availability estimate
 - Safety-first restore placeholder
 - A separate, always-on-top floating launcher with Apps, Files, Settings, and a shortcut back to Darkify
-- No registry, shell, or protected system-file modifications; the floating launcher does not replace the Windows taskbar
+- An opt-in Windows taskbar blur/glass effect using the Windows composition API, with an explicit confirmation and in-app reset
+- The taskbar effect is a visual overlay only; it does not replace Explorer, alter taskbar layout, or modify registry/protected system files
 
 The application is an early scaffold, not yet a complete customizer or installer.
 
