@@ -8,7 +8,7 @@ namespace Darkify.App;
 public partial class MainWindow : Window
 {
     private bool _isPersian;
-    private bool _darkPreview;
+    private bool _darkPreview;\n    private FloatingDockWindow? _dockWindow;
 
     public MainWindow()
     {
@@ -83,14 +83,14 @@ public partial class MainWindow : Window
             ? "مشخصات رایانه را بررسی و ظاهر Dark Glass را پیش‌نمایش کن. در این نسخه هیچ تغییری خارج از برنامه اعمال نمی‌شود."
             : "Inspect your PC and preview the Dark Glass look. Nothing is changed outside this app in this preview build.";
         ScanButton.Content = _isPersian ? "بررسی این رایانه" : "Scan this PC";
-        ThemeButton.Content = _isPersian ? "پیش‌نمایش Dark Glass" : "Preview Dark Glass";
+        ThemeButton.Content = _isPersian ? "پیش‌نمایش Dark Glass" : "Preview Dark Glass";\n        DockButton.Content = _isPersian ? "اجرای داک شناور" : "Launch floating dock";
         RestoreButton.Content = _isPersian ? "ایمنی و بازگردانی" : "Safety & restore";
         SystemHeading.Text = _isPersian ? "نمای کلی سیستم" : "System overview";
         ModulesHeading.Text = _isPersian ? "ماژول‌های شخصی‌سازی" : "Customization modules";
         TaskbarText.Text = _isPersian ? "تسک‌بار شناور" : "Floating taskbar";
         TaskbarDescription.Text = _isPersian
-            ? "در برنامه‌ریزی · تغییرات پوسته ویندوز در این نسخه فعال نیست."
-            : "Planned · Windows shell changes are not enabled in this preview.";
+            ? "یک لانچر شناور مستقل؛ تسک‌بار اصلی ویندوز را جایگزین نمی‌کند."
+            : "Independent floating launcher · Does not replace the Windows taskbar.";
         GlassText.Text = _isPersian ? "تم شیشه‌ای تیره" : "Dark Glass theme";
         GlassDescription.Text = _isPersian
             ? "پیش‌نمایش فقط ظاهر همین برنامه را تغییر می‌دهد؛ پشتیبانی سراسری در دست توسعه است."
@@ -102,7 +102,7 @@ public partial class MainWindow : Window
         FooterText.Text = _isPersian
             ? "نسخه پیش‌نمایش · شخصی‌سازی ظاهر، نه ارتقای سیستم‌عامل"
             : "Preview build · Appearance customization, not an operating-system upgrade";
-        if (SystemStatus.Text == "Run a scan to inspect this PC." || SystemStatus.Text == "برای بررسی رایانه، اسکن را اجرا کن.")
+        DockButton.Content = _isPersian ? "اجرای داک شناور" : "Launch floating dock";\n        if (SystemStatus.Text == "Run a scan to inspect this PC." || SystemStatus.Text == "برای بررسی رایانه، اسکن را اجرا کن.")
             SystemStatus.Text = _isPersian ? "برای بررسی رایانه، اسکن را اجرا کن." : "Run a scan to inspect this PC.";
     }
 
