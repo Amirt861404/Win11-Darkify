@@ -1,4 +1,5 @@
 using Microsoft.Win32;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Media;
@@ -62,6 +63,76 @@ public partial class MainWindow : Window
         SystemStatus.Text = _isPersian
             ? "داک شناور فعال شد؛ تسک‌بار اصلی ویندوز دست‌نخورده باقی می‌ماند."
             : "Floating dock is active; the original Windows taskbar is unchanged.";
+    }
+
+    private void FolderIconsButton_Click(object sender, RoutedEventArgs e)
+    {
+        string warning = _isPersian
+            ? "این گزینه آیکون پوشه‌های ویندوز را برای حساب کاربری فعلی به سبک Windows 11 تغییر می‌دهد. قبل از تغییر، تنظیمات قبلی ذخیره می‌شوند و با «بازگردانی آیکون‌ها» قابل برگشت‌اند. ادامه می‌دهی؟"
+            : "This changes folder icons for the current Windows user to a Windows 11-inspired style. Existing per-user icon settings are backed up first and can be restored with Restore folder icons. Continue?";
+        if (MessageBox.Show(warning, "Win11 Darkify", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            return;
+
+        RunFolderIconScript("Apply");
+    }
+
+    private void RestoreIconsButton_Click(object sender, RoutedEventArgs e)
+    {
+        string warning = _isPersian
+            ? "آیکون پوشه‌ها به تنظیمات قبلی حساب کاربری برمی‌گردد. ادامه می‌دهی؟"
+            : "This restores the folder icon settings captured before Win11 Darkify made its changes. Continue?";
+        if (MessageBox.Show(warning, "Win11 Darkify", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            return;
+
+        RunFolderIconScript("Restore");
+    }
+
+    private void RunFolderIconScript(string mode)
+    {
+        string scriptPath = System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "Set-Win11FolderIcons.ps1");
+        if (!System.IO.File.Exists(scriptPath))
+        {
+            MessageBox.Show(_isPersian ? "فایل ماژول آیکون پیدا نشد. نصب برنامه را بررسی کن." : "The folder icon module was not found. Please check the app installation.",
+                "Win11 Darkify", MessageBoxButton.OK, MessageBoxImage.Error);
+            return;
+        }
+
+        try
+        {
+            var start = new ProcessStartInfo
+            {
+                FileName = "powershell.exe",
+                Arguments = $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"{scriptPath}\" -Mode {mode}",
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            };
+            using Process process = Process.Start(start) ?? throw new InvalidOperationException("PowerShell could not be started.");
+            string output = process.StandardOutput.ReadToEnd();
+            string error = process.StandardError.ReadToEnd();
+            process.WaitForExit();
+
+            if (process.ExitCode == 0)
+            {
+                SystemStatus.Text = _isPersian
+                    ? (mode == "Apply" ? "آیکون پوشه‌ها اعمال شد؛ نسخه قبلی ذخیره شده است." : "تنظیمات قبلی آیکون پوشه‌ها بازگردانی شد.")
+                    : (mode == "Apply" ? "Folder icons applied; the previous settings were backed up." : "Previous folder icon settings restored.");
+                if (!string.IsNullOrWhiteSpace(output))
+                    MessageBox.Show(output.Trim(), "Win11 Darkify", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            else
+            {
+                string detail = string.IsNullOrWhiteSpace(error) ? output : error;
+                MessageBox.Show(_isPersian ? $"عملیات آیکون‌ها ناموفق بود:\n{detail}" : $"Folder icon operation failed:\n{detail}",
+                    "Win11 Darkify", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(_isPersian ? $"اجرای ماژول ناموفق بود:\n{ex.Message}" : $"Could not run the folder icon module:\n{ex.Message}",
+                "Win11 Darkify", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
 
     private void TaskbarGlassButton_Click(object sender, RoutedEventArgs e)
@@ -190,6 +261,8 @@ public partial class MainWindow : Window
         ThemeButton.Content = _isPersian ? "پیش‌نمایش Dark Glass" : "Preview Dark Glass";
         DockButton.Content = _isPersian ? "اجرای داک شناور" : "Launch floating dock";
         TaskbarGlassButton.Content = _isPersian ? "اعمال افکت شیشه‌ای تسک‌بار" : "Apply taskbar glass";
+        FolderIconsButton.Content = _isPersian ? "اعمال آیکون پوشه‌های ویندوز ۱۱" : "Apply Windows 11 folder icons";
+        RestoreIconsButton.Content = _isPersian ? "بازگردانی آیکون پوشه‌ها" : "Restore folder icons";
         RestoreButton.Content = _isPersian ? "ایمنی و بازگردانی" : "Safety & restore";
         SystemHeading.Text = _isPersian ? "نمای کلی سیستم" : "System overview";
         ModulesHeading.Text = _isPersian ? "ماژول‌های شخصی‌سازی" : "Customization modules";
