@@ -6,7 +6,16 @@ Win11 Darkify is an independent customization project for Windows 10. Its first 
 
 > This project customizes appearance. It does not convert Windows 10 into Windows 11 or install a different operating system.
 
-## Current status — Preview foundation
+## Current status — Preview foundation and packaging
+
+The Windows CI workflow now builds a self-contained `win-x64` publish and packages two downloadable outputs as a GitHub Actions artifact:
+
+- `Win11-Darkify-Setup-1.0.0.exe` — per-user installer (no administrator rights required)
+- `Win11-Darkify-Portable-win-x64.zip` — portable application package
+
+These packages contain the current preview app. The installer does not enable system-wide theming or a floating taskbar; those features remain on the roadmap.
+
+To download them, open the repository's **Actions** tab, select the latest successful **Build and Package** run, and download the `Win11-Darkify-Windows-x64` artifact.
 
 The repository currently contains a starter WPF application:
 
