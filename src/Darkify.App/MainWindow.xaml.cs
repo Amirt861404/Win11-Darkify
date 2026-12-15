@@ -150,22 +150,19 @@ public partial class MainWindow : Window
 
     private void RestoreButton_Click(object sender, RoutedEventArgs e)
     {
-        if (!_taskbarGlassApplied)
-        {
-            MessageBox.Show(_isPersian
-                ? "افکتی از طرف این برنامه روی تسک‌بار اعمال نشده است."
-                : "No taskbar effect from this app is currently active.",
-                "Win11 Darkify", MessageBoxButton.OK, MessageBoxImage.Information);
+        string warning = _isPersian
+            ? "این کار افکت ترکیبی تسک‌بار را به حالت پیش‌فرض ویندوز برمی‌گرداند. اگر از ابزار دیگری برای شخصی‌سازی تسک‌بار استفاده می‌کنی، ممکن است افکت آن هم پاک شود. ادامه می‌دهی؟"
+            : "This resets the taskbar composition effect to the Windows default. If another tool customized the taskbar effect, its styling may also be cleared. Continue?";
+        if (MessageBox.Show(warning, "Win11 Darkify", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
             return;
-        }
 
         if (SetTaskbarAccent(0, 0))
         {
             _taskbarGlassApplied = false;
             TaskbarGlassButton.IsEnabled = true;
             SystemStatus.Text = _isPersian
-                ? "افکت اعمال‌شده توسط برنامه پاک شد. ظاهر پیش‌فرض ویندوز بازیابی شد."
-                : "The effect applied by this app was reset. Windows default taskbar styling was restored.";
+                ? "افکت ترکیبی تسک‌بار به حالت پیش‌فرض ویندوز بازنشانی شد."
+                : "Taskbar composition effect was reset to the Windows default.";
         }
         else
         {
